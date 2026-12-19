@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>现场拍照量尺工具 v52</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: #12151c; color: #f1f5f9;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    overflow: hidden;
+  }
+  #app {
+    display: flex; flex-direction: column; width: 100%; height: 100%;
+  }
+
+  /* 顶部导航栏 */
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; background: #1c2230; border-bottom: 1px solid #2d3748;
+    min-height: 52px; z-index: 20;
+  }
+  .header-title {
+    font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px;
+  }
+  .badge-cat {
+    font-size: 12px; background: #2563eb; color: #fff; padding: 2px 8px; border-radius: 12px; font-weight: 500;
+  }
+  .icon-btn {
+    background: #2b3548; color: #e2e8f0; border: 1px solid #3c4a63;
+    border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer;
+  }
+  .icon-btn:active { background: #3b4861; }
+
+  /* 一级菜单视图 */
+  #home-view {
+    flex: 1; display: flex; flex-direction: column; padding: 20px 16px;
+    overflow-y: auto; justify-content: space-between;
+  }
+  .home-hero {
+    text-align: center; margin-top: 12px; margin-bottom: 24px;
+  }
+  .home-hero h1 { font-size: 24px; margin: 0 0 8px; letter-spacing: 1px; }
+  .home-hero p { font-size: 13px; color: #94a3b8; margin: 0; }
+  .cat-grid {
+    display: flex; flex-direction: column; gap: 14px; max-width: 420px; width: 100%; margin: 0 auto;
+  }
+  .cat-card {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 22px; background: linear-gradient(135deg, #1e293b 0%, #263349 100%);
+    border: 1px solid #3b4b66; border-radius: 16px; color: #fff;
+    cursor: pointer; transition: transform 0.12s, background 0.12s;
+  }
+  .cat-card:active { transform: scale(0.98); background: #2c3b55; }
+  .cat-left { display: flex; align-items: center; gap: 14px; }
+  .cat-icon {
+    width: 46px; height: 46px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; background: rgba(37, 99, 235, 0.22); border: 1px solid rgba(59, 130, 246, 0.4);
+  }
+  .cat-info h2 { margin: 0 0 4px; font-size: 18px; }
+  .cat-info span { font-size: 12px; color: #94a3b8; }
+  .cat-arrow { font-size: 20px; color: #64748b; }
+
+  .save-desktop-banner {
+    max-width: 420px; width: 100%; margin: 0 auto 14px;
+    padding: 9px 14px; border-radius: 12px;
+    background: rgba(37, 99, 235, 0.16); border: 1px solid rgba(59, 130, 246, 0.45);
+    color: #dbeafe; font-size: 13px; font-weight: 600; text-align: center;
+  }
+  .cat-card.locked {
+    opacity: 0.72;
+    background: linear-gradient(135deg, #171e2b 0%, #1d2636 100%);
+    border-color: #2f3b52;
+  }
+  .cat-card.locked .cat-icon {
+    background: rgba(100, 116, 139, 0.2); border-color: rgba(148, 163, 184, 0.35);
+  }
+  .badge-soon {
+    font-size: 11px; color: #fbbf24; background: rgba(251, 191, 36, 0.14);
+    border: 1px solid rgba(251, 191, 36, 0.4); padding: 2px 7px; border-radius: 10px;
+    font-weight: 600;
+  }
+  .home-footer {
+    position: relative; text-align: center; padding: 14px 8px 10px;
+    font-size: 12px; color: #94a3b8; line-height: 1.7;
+  }
+  .contact-card {
+    width: 100%; max-width: 420px; margin: 12px auto 0; text-align: center;
+    color: #e2e8f0; font-size: 13px; font-weight: 500;
+    padding: 10px 12px; border-radius: 12px;
+    background: rgba(15, 23, 42, 0.82); border: 1px solid rgba(148, 163, 184, 0.28);
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .contact-title { color: #cbd5e1; font-size: 12px; font-weight: 600; }
+  .contact-links {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+  }
+  .contact-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 10px; border-radius: 8px; text-decoration: none;
+    font-size: 12px; font-weight: 600; color: #f8fafc;
+    background: #1e293b; border: 1px solid #3b82f6;
+  }
+  .contact-link.mail { border-color: #38bdf8; color: #e0f2fe; }
+  .contact-link:active { background: #2563eb; color: #fff; }
+  .visitor-box {
+    margin-top: 8px; display: inline-flex; align-items: center; gap: 6px;
+    background: #1c2230; border: 1px solid #2d3748; padding: 4px 12px;
+    border-radius: 20px; font-size: 12px; color: #94a3b8; cursor: pointer;
+  }
+  .version-corner {
+    position: fixed; left: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
+    font-size: 11px; color: #64748b; z-index: 6;
+  }
+
+  /* 测量工作区视图 */
+  #work-view {
+    display: none; flex: 1; flex-direction: column; overflow: hidden;
+  }
+  .work-body {
+    display: flex; flex: 1; flex-direction: row; overflow: hidden; min-height: 0;
+  }
+  .status-bar {
+    background: #0f172a; color: #93c5fd; font-size: 12px;
+    padding: 6px 12px; text-align: center; border-bottom: 1px solid #1e293b;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* 标尺清单小字条（唯一修改/删除入口，一排两个紧凑网格） */
+  .ruler-strip {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; padding: 5px 8px;
+    background: #121722; border-bottom: 1px solid #243044;
+    font-size: 11px;
+  }
+  .ruler-chip {
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    padding: 4px 5px; border-radius: 8px; min-width: 0;
+    background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
+    white-space: nowrap; font-size: 11px;
+  }
+  .ruler-label {
+    flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .ruler-btns {
+    display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0;
+  }
+  .ruler-chip .r-idx { color: #38bdf8; font-weight: 700; }
+  .ruler-chip .r-val { color: #f8fafc; font-weight: 600; }
+  .ruler-btn {
+    border: none; border-radius: 5px; padding: 2px 5px; font-size: 10px;
+    cursor: pointer; font-weight: 600; line-height: 1.35;
+  }
+  .ruler-btn.edit { background: #2563eb; color: #fff; }
+  .ruler-btn.edit:active { background: #1d4ed8; }
+  .ruler-btn.del { background: #b91c1c; color: #fff; }
+  .ruler-btn.del:active { background: #991b1b; }
+
+  /* 图片切换标签（5张图尽量同排，上限提示单独另起一行） */
+  .photo-tabs {
+    display: flex; flex-direction: column; gap: 5px; padding: 6px 8px;
+    background: #171c26; border-bottom: 1px solid #263042;
+  }
+  .photo-tabs-row {
+    display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; width: 100%;
+  }
+  .tab-chip {
+    flex: 1 1 0; min-width: 0; padding: 4px 4px; border-radius: 10px; font-size: 11px;
+    background: #232b3b; color: #cbd5e1; border: 1px solid #334155;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; cursor: pointer;
+  }
+  .tab-chip.active {
+    background: #2563eb; color: #fff; border-color: #3b82f6; font-weight: 600;
+  }
+  .tab-add {
+    flex: 0 0 auto; padding: 4px 7px; border-radius: 10px; font-size: 11px;
+    background: #1e293b; color: #38bdf8; border: 1px dashed #38bdf8;
+    white-space: nowrap; cursor: pointer;
+  }
+  .photo-limit-note {
+    font-size: 11px; color: #94a3b8; line-height: 1.3; padding-left: 2px;
+  }
+  .photo-limit-note.full { color: #fbbf24; font-weight: 600; }
+
+  /* 画布舞台 */
+  .stage {
+    position: relative; flex: 1; overflow: hidden; background: #0a0d12;
+    touch-action: none; display: flex; align-items: center; justify-content: center;
+  }
+  .empty-state {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; padding: 24px; text-align: center;
+  }
+  .empty-actions {
+    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+  }
+  .primary-btn {
+    background: #2563eb; color: #fff; border: none; border-radius: 12px;
+    padding: 12px 20px; font-size: 15px; font-weight: 600; cursor: pointer;
+  }
+  .primary-btn:active { background: #1d4ed8; }
+  .secondary-btn {
+    background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 12px;
+    padding: 12px 20px; font-size: 15px; font-weight: 500; cursor: pointer;
+  }
+  .secondary-btn:active { background: #334155; }
+
+  .transform-layer {
+    position: absolute; top: 0; left: 0; transform-origin: 0 0;
+    will-change: transform;
+  }
+  canvas#measure-canvas {
+    display: block; touch-action: none;
+  }
+
+  /* 左侧垂直操作栏：彻底绕开托管平台右下角标识，同时留出底部安全区 */
+  .toolbar {
+    width: 72px; flex-shrink: 0;
+    display: flex; flex-direction: column; justify-content: space-evenly; gap: 6px;
+    padding: 8px 6px calc(24px + env(safe-area-inset-bottom)) 8px;
+    background: #1c2230; border-right: 1px solid #2d3748; z-index: 20;
+  }
+  .tool-btn {
+    flex: 1; min-height: 54px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; padding: 6px 2px; background: #263042; color: #e2e8f0;
+    border: 1px solid #36445d; border-radius: 10px; font-size: 11px; cursor: pointer;
+  }
+  .tool-btn:active { background: #334155; }
+  .tool-btn.active {
+    background: #2563eb; border-color: #60a5fa; color: #fff; font-weight: 600;
+  }
+  .tool-btn.highlight {
+    background: #15803d; border-color: #22c55e; color: #fff; font-weight: 600;
+  }
+  .tool-btn.highlight:active { background: #166534; }
+  .tool-btn .t-ico { font-size: 16px; line-height: 1; }
+
+  /* 弹窗通用 */
+  .modal-mask {
+    display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+    z-index: 100; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-mask.show { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 340px; background: #1e293b; border: 1px solid #334155;
+    border-radius: 16px; padding: 18px; color: #f8fafc;
+  }
+  .modal-title { font-size: 17px; font-weight: 600; margin: 0 0 12px; }
+  .field-label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 6px; }
+  .field-input {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #475569;
+    background: #0f172a; color: #fff; font-size: 16px; margin-bottom: 12px;
+    user-select: text; -webkit-user-select: text;
+  }
+  .modal-actions {
+    display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px;
+  }
+  .btn-danger {
+    background: #b91c1c; color: #fff; border: none; border-radius: 10px;
+    padding: 9px 14px; font-size: 14px; cursor: pointer; margin-right: auto;
+  }
+  .btn-cancel {
+    background: #334155; color: #e2e8f0; border: none; border-radius: 10px;
+    padding: 9px 14px; font-size: 14px; cursor: pointer;
+  }
+  .btn-confirm {
+    background: #2563eb; color: #fff; border: none; border-radius: 10px;
+    padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.92); color: #f8fafc; padding: 8px 16px;
+    border-radius: 20px; border: 1px solid #38bdf8; font-size: 13px;
+    z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  /* 隐藏文件控件 */
+  input[type="file"] { display: none; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- 顶部栏 -->
+  <div class="header">
+    <div class="header-title">
+      <button class="icon-btn" id="btn-back" style="display:none;" onclick="goHome()">← 返回</button>
+      <span id="hdr-text">现场拍照量尺</span>
+      <span class="badge-cat" id="hdr-cat" style="display:none;"></span>
+    </div>
+    <button class="icon-btn" id="btn-voice" onclick="toggleVoice()">🔊 语音开</button>
+  </div>
+
+  <!-- 一级分项菜单 -->
+  <div id="home-view">
+    <div>
+      <div class="save-desktop-banner">📌 建议通过浏览器「添加到主屏幕 / 收藏到桌面」快捷使用</div>
+      <div class="home-hero">
+        <h1>小满意的量尺软件</h1>
+      </div>
+      <div class="cat-grid">
+        <div class="cat-card" onclick="enterCategory('量门窗')">
+          <div class="cat-left">
+            <div class="cat-icon">🚪</div>
+            <div class="cat-info">
+              <h2>量门窗</h2>
+              <span>适用：镜子、背景墙、单空间 / 墙面产品</span>
+            </div>
+          </div>
+          <div class="cat-arrow">›</div>
+        </div>
+        <div class="cat-card locked" onclick="showComingSoon('量柜体')">
+          <div class="cat-left">
+            <div class="cat-icon">🗄️</div>
+            <div class="cat-info">
+              <h2>量柜体</h2>
+              <span>还未开启，请后续关注</span>
+            </div>
+          </div>
+          <span class="badge-soon">未开启</span>
+        </div>
+        <div class="cat-card locked" onclick="showComingSoon('量房')">
+          <div class="cat-left">
+            <div class="cat-icon">📐</div>
+            <div class="cat-info">
+              <h2>量房</h2>
+              <span>还未开启，请后续关注</span>
+            </div>
+          </div>
+          <span class="badge-soon">未开启</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-footer">
+      <div class="visitor-box" onclick="toggleVisitorDetail()">
+        <span>👁 访客统计</span>
+        <strong id="visitor-num" style="display:inline; color:#38bdf8;">--</strong>
+        <span id="visitor-tip">点击隐藏</span>
+      </div>
+      <div class="contact-card">
+        <div class="contact-title">修改及建议请联系（微信同号，点击直接拨通/发邮件）</div>
+        <div class="contact-links">
+          <a class="contact-link" href="tel:13936667282">📞 13936667282</a>
+          <a class="contact-link mail" href="mailto:hilohola30@gmail.com">✉️ hilohola30@gmail.com</a>
+        </div>
+      </div>
+    </div>
+    <div class="version-corner">v52·语音兜底</div>
+  </div>
+
+  <!-- 测量工作区 -->
+  <div id="work-view">
+    <div class="status-bar" id="status-bar">请拍摄现场图片或导入图片</div>
+
+    <div class="photo-tabs" id="photo-tabs"></div>
+    <div class="ruler-strip" id="ruler-strip" style="display:none;"></div>
+
+    <div class="work-body">
+      <!-- 左侧操作栏：测量 / 加图拍照 / 房间备注 / 复位视图 / 保存长图 -->
+      <div class="toolbar">
+        <button class="tool-btn" id="btn-measure" onclick="activateMeasureMode()">
+          <span class="t-ico">📏</span>
+          <span id="btn-measure-text">测量</span>
+        </button>
+        <button class="tool-btn" onclick="onAddSecondPhoto()">
+          <span class="t-ico">🖼️</span>
+          <span>加图/拍照</span>
+        </button>
+        <button class="tool-btn" onclick="openRoomModal()">
+          <span class="t-ico">🏷️</span>
+          <span>房间备注</span>
+        </button>
+        <button class="tool-btn" onclick="resetView()">
+          <span class="t-ico">↺</span>
+          <span>复位视图</span>
+        </button>
+        <button class="tool-btn highlight" onclick="exportLongImage()">
+          <span class="t-ico">💾</span>
+          <span>保存长图</span>
+        </button>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="empty-state" id="empty-state">
+          <div style="font-size:44px; opacity:0.7;">📷</div>
+          <div style="font-size:15px; color:#cbd5e1;">还没有导入现场照片</div>
+          <div style="font-size:12px; color:#64748b;">支持拍照或从手机相册选择多张连续标注</div>
+          <div class="empty-actions">
+            <button class="primary-btn" onclick="triggerCamera()">拍照测量</button>
+            <button class="secondary-btn" onclick="triggerAlbum()">从相册导入</button>
+          </div>
+        </div>
+        <div class="transform-layer" id="transform-layer" style="display:none;">
+          <canvas id="measure-canvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 隐藏文件选择器 -->
+<input type="file" id="input-camera" accept="image/*" capture="environment" onchange="handleFileSelect(event)">
+<input type="file" id="input-album" accept="image/*" onchange="handleFileSelect(event)">
+
+<!-- 尺寸输入/修改弹窗 -->
+<div class="modal-mask" id="dim-modal">
+  <div class="modal-box">
+    <h3 class="modal-title" id="dim-modal-title">输入尺寸</h3>
+    <label class="field-label" for="dim-value">实测尺寸（如 2150、85.5）</label>
+    <input class="field-input" id="dim-value" type="text" inputmode="decimal" placeholder="请输入数字">
+    <label class="field-label" for="dim-note">备注（可选，如 宽/高/门洞）</label>
+    <input class="field-input" id="dim-note" type="text" placeholder="可选备注">
+    <div class="modal-actions">
+      <button class="btn-danger" id="btn-delete-line" style="display:none;" onclick="deleteCurrentLine()">删除</button>
+      <button class="btn-cancel" onclick="closeDimModal()">取消</button>
+      <button class="btn-confirm" onclick="confirmDimModal()">确认锁死</button>
+    </div>
+  </div>
+</div>
+
+<!-- 拍照/选图来源弹窗 -->
+<div class="modal-mask" id="photo-source-modal">
+  <div class="modal-box">
+    <h3 class="modal-title">选择添加图片方式</h3>
+    <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:12px;">
+      <button class="primary-btn" style="width:100%;" onclick="pickFromCamera()">📷 现场拍照</button>
+      <button class="secondary-btn" style="width:100%;" onclick="pickFromAlbum()">🖼️ 从相册/图库选择</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closePhotoSourceModal()">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 房间标签弹窗 -->
+<div class="modal-mask" id="room-modal">
+  <div class="modal-box">
+    <h3 class="modal-title">当前图片房间/部位备注</h3>
+    <label class="field-label" for="room-input">例如：主卧、厨房橱柜、阳台移门</label>
+    <input class="field-input" id="room-input" type="text" placeholder="输入房间或部位名称">
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeRoomModal()">取消</button>
+      <button class="btn-confirm" onclick="saveRoomLabel()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== 全局状态 ====================
+const state = {
+  category: '',
+  voiceOn: true,
+  measuring: false,
+  photos: [], // { id, img, width, height, room, lines: [{ id, x1, y1, x2, y2, value, note, badgeRect }], tx, ty, scale }
+  currentIndex: -1,
+  pendingPoint: null, // { x, y } 已点第1点（图片逻辑坐标）
+  editingLineId: null,
+  tempLine: null, // 新建待确认的线段
+  visitorExpanded: true,
+  isAddingSubsequent: false
+};
+
+// 语音提示文案（定稿 5 条）
+const VOICE = {
+  enterCategory: '请拍摄现场图片或导入图片',
+  photoLoaded: '请点击测量，双指可放大拖图，所有图片添加完成后请点击保存长图',
+  firstPointSet: '请在图片上点击第2点完成测量',
+  addSecondPhoto: '请拍摄或选择第2张图片'
+};
+
+// 触控手势状态
+const gesture = {
+  pointers: new Map(), // pointerId -> { x, y }
+  isDragging: false,
+  isPinching: false,
+  movedDist: 0,
+  startX: 0,
+  startY: 0,
+  startTx: 0,
+  startTy: 0,
+  startDist: 0,
+  startScale: 1,
+  startMidX: 0,
+  startMidY: 0
+};
+
+const stageEl = document.getElementById('stage');
+const layerEl = document.getElementById('transform-layer');
+const canvas = document.getElementById('measure-canvas');
+const ctx = canvas.getContext('2d');
+const statusBar = document.getElementById('status-bar');
+
+// ==================== 初始化 ====================
+const WELCOME_VOICE = '欢迎来到小满意的测量软件';
+let welcomeSpoken = false;
+let speechTimer = null;
+
+function safeStorageGet(k) {
+  try { return localStorage.getItem(k); } catch (e) { return null; }
+}
+function safeStorageSet(k, v) {
+  try { localStorage.setItem(k, v); } catch (e) {}
+}
+
+(function init() {
+  const key = 'liangchi_v52_visits';
+  let visits = (parseInt(safeStorageGet(key) || '0', 10) || 0) + 1;
+  safeStorageSet(key, String(visits));
+  document.getElementById('visitor-num').textContent = visits;
+  bindPointerEvents();
+  window.addEventListener('resize', () => {
+    const p = currentPhoto();
+    if (p) fitPhotoToStage(p, false);
+  });
+  // 首页不强求语音播报，其他可播报节点照常触发
+})();
+
+function toggleVisitorDetail() {
+  state.visitorExpanded = !state.visitorExpanded;
+  document.getElementById('visitor-num').style.display = state.visitorExpanded ? 'inline' : 'none';
+  document.getElementById('visitor-tip').textContent = state.visitorExpanded ? '点击隐藏' : '点击展开';
+}
+
+function toggleVoice() {
+  state.voiceOn = !state.voiceOn;
+  document.getElementById('btn-voice').textContent = state.voiceOn ? '🔊 语音开' : '🔇 语音关';
+  if (!state.voiceOn && 'speechSynthesis' in window) {
+    clearTimeout(speechTimer);
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+}
+
+let cachedZhVoice = null;
+let audioCtx = null;
+let audioUnlocked = false;
+let speechGuardTimer = null;
+
+function ensureAudioContext() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  } catch (e) {
+    return null;
+  }
+}
+
+function playBeep(times = 1) {
+  if (!state.voiceOn) return;
+  try {
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+    const count = Math.max(1, Math.min(3, Number(times) || 1));
+    for (let i = 0; i < count; i++) {
+      const start = ctx.currentTime + i * 0.16;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, start);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(0.18, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.12);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.13);
+    }
+  } catch (e) {}
+}
+
+function unlockAudioOnGesture() {
+  if (audioUnlocked) return;
+  audioUnlocked = true;
+  ensureAudioContext();
+  try {
+    if (window.speechSynthesis && typeof window.speechSynthesis.getVoices === 'function') {
+      window.speechSynthesis.getVoices();
+    }
+  } catch (e) {}
+}
+document.addEventListener('pointerdown', unlockAudioOnGesture, { passive: true });
+document.addEventListener('touchstart', unlockAudioOnGesture, { passive: true });
+
+function pickZhVoice() {
+  try {
+    const syn = window.speechSynthesis;
+    if (!syn || typeof syn.getVoices !== 'function') return null;
+    const voices = syn.getVoices() || [];
+    if (!voices.length) return null;
+    cachedZhVoice = voices.find(v => /zh[-_]CN|cmn[-_]CN/i.test(v.lang || ''))
+      || voices.find(v => /^(zh|cmn)/i.test(v.lang || ''))
+      || null;
+    return cachedZhVoice;
+  } catch (e) { return null; }
+}
+if ('speechSynthesis' in window && typeof window.speechSynthesis.addEventListener === 'function') {
+  try { window.speechSynthesis.addEventListener('voiceschanged', pickZhVoice); } catch (e) {}
+}
+
+function speakImmediate(text, isWelcome = false, fallbackBeeps = 1) {
+  if (!isWelcome) statusBar.textContent = text;
+  if (!state.voiceOn) return;
+  clearTimeout(speechGuardTimer);
+
+  const hasSpeech = ('speechSynthesis' in window) && (typeof SpeechSynthesisUtterance !== 'undefined');
+  if (!hasSpeech) {
+    if (!isWelcome) playBeep(fallbackBeeps);
+    return;
+  }
+
+  let settled = false;
+  const fallback = () => {
+    if (settled) return;
+    settled = true;
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    if (!isWelcome) playBeep(fallbackBeeps);
+  };
+
+  try {
+    const syn = window.speechSynthesis;
+    if (syn.paused && typeof syn.resume === 'function') syn.resume();
+    if (syn.speaking || syn.pending) syn.cancel();
+
+    const u = new SpeechSynthesisUtterance(String(text || '已完成'));
+    const v = cachedZhVoice || pickZhVoice();
+    if (v) u.voice = v;
+    u.lang = (v && v.lang) || 'zh-CN';
+    u.rate = 1.04;
+
+    u.onstart = () => {
+      clearTimeout(speechGuardTimer);
+      settled = true;
+      if (isWelcome) { welcomeSpoken = true; }
+    };
+    u.onerror = () => {
+      clearTimeout(speechGuardTimer);
+      fallback();
+    };
+    u.onend = () => {
+      clearTimeout(speechGuardTimer);
+      settled = true;
+    };
+
+    window._lastUtterance = u;
+    speechGuardTimer = setTimeout(fallback, 1250);
+    syn.speak(u);
+
+    if (isWelcome) {
+      setTimeout(() => { if (syn.speaking) welcomeSpoken = true; }, 120);
+    }
+  } catch (e) {
+    clearTimeout(speechGuardTimer);
+    fallback();
+  }
+}
+
+function speak(text, isWelcome = false, fallbackBeeps = 1) {
+  if (!isWelcome) statusBar.textContent = text;
+  if (!state.voiceOn) return;
+  unlockAudioOnGesture();
+  clearTimeout(speechTimer);
+  speechTimer = setTimeout(() => speakImmediate(text, isWelcome, fallbackBeeps), 70);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function setMeasureMode(active) {
+  state.measuring = !!active;
+  state.pendingPoint = null;
+  const btn = document.getElementById('btn-measure');
+  const txt = document.getElementById('btn-measure-text');
+  if (btn) btn.classList.toggle('active', state.measuring);
+  if (txt) txt.textContent = state.measuring ? '测量中' : '测量';
+}
+
+// 点击底部「测量」物理按键（开关/进入测量）
+function activateMeasureMode() {
+  if (state.photos.length === 0) {
+    setMeasureMode(false);
+    speak(VOICE.enterCategory);
+    return;
+  }
+  const next = !state.measuring;
+  setMeasureMode(next);
+  drawCanvas();
+  if (state.measuring) {
+    speak('请在图片上点击第1点开始测量');
+  } else {
+    statusBar.textContent = '已退出测量，点击「测量」键开始标注';
+  }
+}
+
+// ==================== 视图导航 ====================
+function showComingSoon(name) {
+  const msg = `${name}功能还未开启，请后续关注`;
+  speak(msg);
+  showToast(msg);
+}
+
+function enterCategory(cat) {
+  state.category = cat;
+  setMeasureMode(false);
+  document.getElementById('home-view').style.display = 'none';
+  document.getElementById('work-view').style.display = 'flex';
+  document.getElementById('btn-back').style.display = 'inline-block';
+  const catBadge = document.getElementById('hdr-cat');
+  catBadge.style.display = 'inline-block';
+  catBadge.textContent = cat;
+  state.isAddingSubsequent = false;
+  renderTabs();
+  if (state.photos.length === 0) {
+    document.getElementById('empty-state').style.display = 'flex';
+    layerEl.style.display = 'none';
+    speak(VOICE.enterCategory);
+  } else {
+    switchPhoto(state.currentIndex >= 0 ? state.currentIndex : 0);
+  }
+}
+
+function goHome() {
+  document.getElementById('work-view').style.display = 'none';
+  document.getElementById('home-view').style.display = 'flex';
+  document.getElementById('btn-back').style.display = 'none';
+  document.getElementById('hdr-cat').style.display = 'none';
+  state.pendingPoint = null;
+}
+
+// ==================== 拍照与选图 ====================
+function triggerCamera() {
+  document.getElementById('input-camera').value = '';
+  document.getElementById('input-camera').click();
+}
+function triggerAlbum() {
+  document.getElementById('input-album').value = '';
+  document.getElementById('input-album').click();
+}
+const MAX_PHOTOS_PER_PROJECT = 5;
+
+function onAddSecondPhoto() {
+  if (state.photos.length >= MAX_PHOTOS_PER_PROJECT) {
+    speak('当前项目最多添加5张图片，请保存长图后返回另起新项目');
+    showToast('当前项目已满5张，请保存长图后另起新项目');
+    return;
+  }
+  const nextNum = state.photos.length + 1;
+  state.isAddingSubsequent = state.photos.length >= 1;
+  if (nextNum >= 2) {
+    speak(`请拍摄或选择第${nextNum}张图片`);
+  }
+  openPhotoSourceModal();
+}
+
+function openPhotoSourceModal() {
+  document.getElementById('photo-source-modal').classList.add('show');
+}
+
+function closePhotoSourceModal() {
+  document.getElementById('photo-source-modal').classList.remove('show');
+}
+
+function pickFromCamera() {
+  closePhotoSourceModal();
+  triggerCamera();
+}
+
+function pickFromAlbum() {
+  closePhotoSourceModal();
+  triggerAlbum();
+}
+
+function handleFileSelect(evt) {
+  const file = evt.target.files && evt.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const photoObj = {
+        id: Date.now() + Math.random(),
+        img,
+        width: img.naturalWidth,
+        height: img.naturalHeight,
+        room: '图' + (state.photos.length + 1),
+        lines: [],
+        tx: 0, ty: 0, scale: 1,
+        baseScale: 1
+      };
+      if (state.photos.length >= MAX_PHOTOS_PER_PROJECT) {
+        showToast('当前项目已满5张，请保存长图后另起新项目');
+        return;
+      }
+      const prevCount = state.photos.length;
+      state.photos.push(photoObj);
+      setMeasureMode(false);
+      switchPhoto(state.photos.length - 1);
+      if (state.photos.length === MAX_PHOTOS_PER_PROJECT) {
+        speak(VOICE.photoLoaded + '。本组5张图片已记录完成，请返回后重新开启项目，可按同样方式继续添加5张图片');
+      } else {
+        speak(VOICE.photoLoaded);
+      }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function currentPhoto() {
+  return state.photos[state.currentIndex] || null;
+}
+
+function renderTabs() {
+  const wrap = document.getElementById('photo-tabs');
+  wrap.innerHTML = '';
+  if (state.photos.length === 0) return;
+
+  const row = document.createElement('div');
+  row.className = 'photo-tabs-row';
+
+  state.photos.forEach((p, idx) => {
+    const chip = document.createElement('div');
+    chip.className = 'tab-chip' + (idx === state.currentIndex ? ' active' : '');
+    const shortName = p.room.startsWith('图') ? ('图' + (idx + 1)) : p.room;
+    chip.textContent = shortName + '(' + p.lines.length + ')';
+    chip.title = p.room + ' (' + p.lines.length + ')';
+    chip.onclick = () => switchPhoto(idx);
+    row.appendChild(chip);
+  });
+
+  if (state.photos.length < MAX_PHOTOS_PER_PROJECT) {
+    const add = document.createElement('div');
+    add.className = 'tab-add';
+    add.textContent = '+第' + (state.photos.length + 1) + '张';
+    add.onclick = onAddSecondPhoto;
+    row.appendChild(add);
+  }
+
+  wrap.appendChild(row);
+
+  const note = document.createElement('div');
+  if (state.photos.length >= MAX_PHOTOS_PER_PROJECT) {
+    note.className = 'photo-limit-note full';
+    note.textContent = '本项目最多可添加5张图片，当前已满5张，请保存长图后返回重新开始';
+  } else {
+    note.className = 'photo-limit-note';
+    note.textContent = '本项目最多可添加5张图片';
+  }
+  wrap.appendChild(note);
+}
+
+function switchPhoto(idx) {
+  if (idx < 0 || idx >= state.photos.length) return;
+  state.currentIndex = idx;
+  state.pendingPoint = null;
+  document.getElementById('empty-state').style.display = 'none';
+  layerEl.style.display = 'block';
+  const p = currentPhoto();
+  canvas.width = p.width;
+  canvas.height = p.height;
+  renderTabs();
+  renderRulerStrip();
+  fitPhotoToStage(p, true);
+  drawCanvas();
+}
+
+function fitPhotoToStage(p, reset) {
+  const rect = stageEl.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const sx = rect.width / p.width;
+  const sy = rect.height / p.height;
+  p.baseScale = Math.min(sx, sy);
+  if (reset || !p.scale) {
+    p.scale = p.baseScale;
+    p.tx = (rect.width - p.width * p.scale) / 2;
+    p.ty = (rect.height - p.height * p.scale) / 2;
+  }
+  applyTransform();
+}
+
+function resetView() {
+  const p = currentPhoto();
+  if (!p) return;
+  fitPhotoToStage(p, true);
+  showToast('视图已复位');
+}
+
+function applyTransform() {
+  const p = currentPhoto();
+  if (!p) return;
+  layerEl.style.transform = `translate(${p.tx}px, ${p.ty}px) scale(${p.scale})`;
+}
+
+// ==================== 双指缩放/平移后的精确坐标换算 ====================
+function clientToCanvasPoint(clientX, clientY) {
+  const p = currentPhoto();
+  if (!p) return { x: 0, y: 0 };
+  const stageRect = stageEl.getBoundingClientRect();
+  const sx = clientX - stageRect.left;
+  const sy = clientY - stageRect.top;
+  const x = (sx - p.tx) / p.scale;
+  const y = (sy - p.ty) / p.scale;
+  return {
+    x: Math.max(0, Math.min(p.width, x)),
+    y: Math.max(0, Math.min(p.height, y))
+  };
+}
+
+// 检测是否点中已锁死线段的数字标签（含热区容差）
+function hitTestBadge(x, y, p) {
+  const pad = Math.max(18, 22 / Math.max(0.05, p.scale || 1));
+  for (let i = p.lines.length - 1; i >= 0; i--) {
+    const b = p.lines[i].badgeRect;
+    if (!b) continue;
+    if (x >= b.x - pad && x <= b.x + b.w + pad && y >= b.y - pad && y <= b.y + b.h + pad) {
+      return p.lines[i];
+    }
+  }
+  return null;
+}
+
+// ==================== 触控与手势（直点连测 + 双指缩放 + 单指拖图） ====================
+function bindPointerEvents() {
+  stageEl.addEventListener('pointerdown', (e) => {
+    const p = currentPhoto();
+    if (!p) return;
+    if (e.target.closest('.empty-state')) return;
+    stageEl.setPointerCapture(e.pointerId);
+    gesture.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (gesture.pointers.size === 1) {
+      gesture.isDragging = false;
+      gesture.isPinching = false;
+      gesture.movedDist = 0;
+      gesture.startX = e.clientX;
+      gesture.startY = e.clientY;
+      gesture.startTx = p.tx;
+      gesture.startTy = p.ty;
+    } else if (gesture.pointers.size === 2) {
+      gesture.isPinching = true;
+      gesture.isDragging = false;
+      const pts = Array.from(gesture.pointers.values());
+      gesture.startDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      gesture.startScale = p.scale;
+      const stageRect = stageEl.getBoundingClientRect();
+      gesture.startMidX = (pts[0].x + pts[1].x) / 2 - stageRect.left;
+      gesture.startMidY = (pts[0].y + pts[1].y) / 2 - stageRect.top;
+      gesture.startTx = p.tx;
+      gesture.startTy = p.ty;
+    }
+  });
+
+  stageEl.addEventListener('pointermove', (e) => {
+    const p = currentPhoto();
+    if (!p || !gesture.pointers.has(e.pointerId)) return;
+    gesture.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (gesture.pointers.size === 2) {
+      gesture.isPinching = true;
+      const pts = Array.from(gesture.pointers.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      const factor = dist / gesture.startDist;
+      const minScale = p.baseScale * 0.6;
+      const maxScale = p.baseScale * 6.0;
+      const nextScale = Math.max(minScale, Math.min(maxScale, gesture.startScale * factor));
+      const stageRect = stageEl.getBoundingClientRect();
+      const midX = (pts[0].x + pts[1].x) / 2 - stageRect.left;
+      const midY = (pts[0].y + pts[1].y) / 2 - stageRect.top;
+      const imgMidX = (gesture.startMidX - gesture.startTx) / gesture.startScale;
+      const imgMidY = (gesture.startMidY - gesture.startTy) / gesture.startScale;
+      p.scale = nextScale;
+      p.tx = midX - imgMidX * p.scale;
+      p.ty = midY - imgMidY * p.scale;
+      applyTransform();
+      drawCanvas();
+    } else if (gesture.pointers.size === 1 && !gesture.isPinching) {
+      const dx = e.clientX - gesture.startX;
+      const dy = e.clientY - gesture.startY;
+      gesture.movedDist = Math.hypot(dx, dy);
+      if (gesture.movedDist > 8) {
+        gesture.isDragging = true;
+        p.tx = gesture.startTx + dx;
+        p.ty = gesture.startTy + dy;
+        applyTransform();
+      }
+    }
+  });
+
+  function endPointer(e) {
+    const p = currentPhoto();
+    if (!gesture.pointers.has(e.pointerId)) return;
+    const wasSingle = gesture.pointers.size === 1 && !gesture.isPinching;
+    const wasTap = wasSingle && gesture.movedDist <= 8;
+    gesture.pointers.delete(e.pointerId);
+    if (gesture.pointers.size === 0) {
+      gesture.isPinching = false;
+      gesture.isDragging = false;
+    }
+    if (p && wasTap) {
+      handleCanvasTap(e.clientX, e.clientY);
+    }
+  }
+
+  stageEl.addEventListener('pointerup', endPointer);
+  stageEl.addEventListener('pointercancel', endPointer);
+}
+
+// 处理画布轻点
+function handleCanvasTap(clientX, clientY) {
+  const p = currentPhoto();
+  if (!p) return;
+  const pt = clientToCanvasPoint(clientX, clientY);
+
+  // 1. 未点击「测量」按钮时不允许打点标注（修改/删除仅通过上方「#1 标尺一」小字条）
+  if (!state.measuring) {
+    showToast('请先点击底部「测量」按钮再标注；改数请点上方标尺');
+    return;
+  }
+
+  // 3. 已激活测量模式后，连续点第1点、第2点
+  if (!state.pendingPoint) {
+    state.pendingPoint = pt;
+    drawCanvas();
+    speak(VOICE.firstPointSet);
+  } else {
+    const x1 = state.pendingPoint.x;
+    const y1 = state.pendingPoint.y;
+    const x2 = pt.x;
+    const y2 = pt.y;
+    if (Math.hypot(x2 - x1, y2 - y1) * p.scale < 10) {
+      showToast('两点太近，请重新点第2点');
+      return;
+    }
+    state.tempLine = {
+      id: Date.now() + Math.random(),
+      x1, y1, x2, y2,
+      value: '',
+      note: '',
+      badgeRect: null
+    };
+    state.pendingPoint = null;
+    drawCanvas();
+    openNewLineModal();
+  }
+}
+
+// ==================== 绘制 ====================
+function drawCanvas() {
+  const p = currentPhoto();
+  if (!p) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(p.img, 0, 0, p.width, p.height);
+
+  const safeScale = Math.max(0.05, p.scale || 1);
+  const inv = 1 / safeScale;
+  const lineW = Math.max(2, 3 * inv);
+  const dotR = Math.max(4, 6.5 * inv);
+  const fontSize = Math.max(12, Math.round(18 * inv));
+
+  p.lines.forEach(line => drawMeasureLine(line, lineW, dotR, fontSize, false));
+
+  if (state.tempLine) {
+    drawMeasureLine(state.tempLine, lineW, dotR, fontSize, true);
+  }
+
+  if (state.pendingPoint) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(state.pendingPoint.x, state.pendingPoint.y, dotR * 1.4, 0, Math.PI * 2);
+    ctx.fillStyle = '#facc15';
+    ctx.fill();
+    ctx.lineWidth = 2.5 * inv;
+    ctx.strokeStyle = '#0f172a';
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawMeasureLine(line, lineW, dotR, fontSize, isTemp) {
+  ctx.save();
+  ctx.strokeStyle = isTemp ? '#facc15' : '#22c55e';
+  ctx.lineWidth = lineW;
+  ctx.beginPath();
+  ctx.moveTo(line.x1, line.y1);
+  ctx.lineTo(line.x2, line.y2);
+  ctx.stroke();
+
+  [ [line.x1, line.y1], [line.x2, line.y2] ].forEach(([x, y]) => {
+    ctx.beginPath();
+    ctx.arc(x, y, dotR, 0, Math.PI * 2);
+    ctx.fillStyle = isTemp ? '#facc15' : '#16a34a';
+    ctx.fill();
+    ctx.lineWidth = lineW * 0.6;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+  });
+
+  const mx = (line.x1 + line.x2) / 2;
+  const my = (line.y1 + line.y2) / 2;
+  const rawVal = (line.value !== undefined && line.value !== null && String(line.value).trim() !== '') ? String(line.value).trim() : '点此输入';
+  const label = rawVal + (line.note ? ' ' + String(line.note).trim() : '');
+  ctx.font = `bold ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif`;
+  const textW = ctx.measureText(label).width;
+  const padX = fontSize * 0.55;
+  const padY = fontSize * 0.35;
+  const bw = textW + padX * 2;
+  const bh = fontSize + padY * 2;
+  const bx = mx - bw / 2;
+  const by = my - bh / 2;
+
+  ctx.fillStyle = isTemp ? 'rgba(161, 98, 7, 0.92)' : 'rgba(15, 23, 42, 0.88)';
+  ctx.strokeStyle = isTemp ? '#facc15' : '#22c55e';
+  ctx.lineWidth = lineW * 0.7;
+  roundRect(ctx, bx, by, bw, bh, fontSize * 0.45);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, mx, my + fontSize * 0.04);
+  ctx.restore();
+
+  if (!isTemp) {
+    line.badgeRect = { x: bx, y: by, w: bw, h: bh };
+  }
+}
+
+function roundRect(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+// ==================== 弹窗逻辑 ====================
+function openNewLineModal() {
+  state.editingLineId = null;
+  document.getElementById('dim-modal-title').textContent = '输入测量尺寸';
+  document.getElementById('dim-value').value = '';
+  document.getElementById('dim-note').value = '';
+  document.getElementById('btn-delete-line').style.display = 'none';
+  document.getElementById('dim-modal').classList.add('show');
+  setTimeout(() => document.getElementById('dim-value').focus(), 80);
+}
+
+function openEditLineModal(line) {
+  const p = currentPhoto();
+  const idx = p ? p.lines.findIndex(l => l.id === line.id) : -1;
+  state.editingLineId = line.id;
+  document.getElementById('dim-modal-title').textContent = idx >= 0 ? `修改/删除 #${idx + 1} 标尺${idx + 1}` : '修改/删除已锁死尺寸';
+  document.getElementById('dim-value').value = line.value;
+  document.getElementById('dim-note').value = line.note || '';
+  document.getElementById('btn-delete-line').style.display = 'inline-block';
+  document.getElementById('dim-modal').classList.add('show');
+}
+
+function closeDimModal() {
+  document.getElementById('dim-modal').classList.remove('show');
+  state.tempLine = null;
+  state.editingLineId = null;
+  drawCanvas();
+}
+
+function confirmDimModal() {
+  const p = currentPhoto();
+  if (!p) return;
+  const val = document.getElementById('dim-value').value.trim();
+  const note = document.getElementById('dim-note').value.trim();
+  if (!val) {
+    showToast('请先输入尺寸数字');
+    return;
+  }
+  if (state.editingLineId) {
+    const line = p.lines.find(l => l.id === state.editingLineId);
+    if (line) {
+      line.value = val;
+      line.note = note;
+      showToast('已更新尺寸');
+    }
+  } else if (state.tempLine) {
+    state.tempLine.value = val;
+    state.tempLine.note = note;
+    p.lines.push(state.tempLine);
+    state.tempLine = null;
+    setMeasureMode(false);
+    statusBar.textContent = '已锁死，改数点数字；再测请点「测量」';
+    showToast('已锁死，再测请点「测量」');
+    playBeep(1);
+  }
+  document.getElementById('dim-modal').classList.remove('show');
+  state.editingLineId = null;
+  renderTabs();
+  renderRulerStrip();
+  drawCanvas();
+}
+
+function deleteLineById(lineId) {
+  const p = currentPhoto();
+  if (!p || !lineId) return;
+  p.lines = p.lines.filter(l => l.id !== lineId);
+  if (state.editingLineId === lineId) {
+    document.getElementById('dim-modal').classList.remove('show');
+    state.editingLineId = null;
+  }
+  renderTabs();
+  renderRulerStrip();
+  drawCanvas();
+  showToast('已删除该尺寸');
+  playBeep(2);
+}
+
+function deleteCurrentLine() {
+  if (!state.editingLineId) return;
+  deleteLineById(state.editingLineId);
+}
+
+function renderRulerStrip() {
+  const strip = document.getElementById('ruler-strip');
+  const p = currentPhoto();
+  if (!p || !p.lines || p.lines.length === 0) {
+    strip.style.display = 'none';
+    strip.innerHTML = '';
+    return;
+  }
+  strip.style.display = 'grid';
+  strip.innerHTML = '';
+  p.lines.forEach((line, idx) => {
+    const chip = document.createElement('div');
+    chip.className = 'ruler-chip';
+
+    const labelSpan = document.createElement('span');
+    labelSpan.className = 'ruler-label';
+    const valPart = line.value ? ` ${line.value}` : '';
+    const notePart = line.note ? ` ${line.note}` : '';
+    labelSpan.innerHTML = `<span class="r-idx">#${idx + 1}</span> <span class="r-val">标尺${idx + 1}${valPart}${notePart}</span>`;
+
+    const btnGroup = document.createElement('span');
+    btnGroup.className = 'ruler-btns';
+
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'ruler-btn edit';
+    editBtn.textContent = '修改';
+    editBtn.onclick = (e) => {
+      e.stopPropagation();
+      openEditLineModal(line);
+    };
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'ruler-btn del';
+    delBtn.textContent = '删除';
+    delBtn.onclick = (e) => {
+      e.stopPropagation();
+      deleteLineById(line.id);
+    };
+
+    btnGroup.appendChild(editBtn);
+    btnGroup.appendChild(delBtn);
+    chip.appendChild(labelSpan);
+    chip.appendChild(btnGroup);
+    strip.appendChild(chip);
+  });
+}
+
+function openRoomModal() {
+  const p = currentPhoto();
+  if (!p) { showToast('请先拍照或导入图片'); return; }
+  document.getElementById('room-input').value = p.room || '';
+  document.getElementById('room-modal').classList.add('show');
+}
+function closeRoomModal() {
+  document.getElementById('room-modal').classList.remove('show');
+}
+function saveRoomLabel() {
+  const p = currentPhoto();
+  if (!p) return;
+  const val = document.getElementById('room-input').value.trim();
+  if (val) p.room = val;
+  closeRoomModal();
+  renderTabs();
+}
+
+// ==================== 导出带水印拼接长图 ====================
+function exportLongImage() {
+  if (state.photos.length === 0) {
+    showToast('没有可导出的图片');
+    return;
+  }
+  const targetW = 1080;
+  const headerH = 88;
+  const footerH = 64;
+  const gapH = 24;
+  const titleBarH = 44;
+
+  const blocks = state.photos.map(p => {
+    const h = Math.round((p.height / p.width) * targetW);
+    return { p, h };
+  });
+  const totalH = headerH + blocks.reduce((s, b) => s + titleBarH + b.h + gapH, 0) + footerH;
+
+  const maxSafeH = 16384;
+  if (totalH > maxSafeH) {
+    showToast('图片总高度超限，请减少单组张数后导出');
+    return;
+  }
+  const out = document.createElement('canvas');
+  out.width = targetW;
+  out.height = totalH;
+  const octx = out.getContext('2d');
+
+  octx.fillStyle = '#0f172a';
+  octx.fillRect(0, 0, targetW, totalH);
+
+  octx.fillStyle = '#1e293b';
+  octx.fillRect(0, 0, targetW, headerH);
+  octx.fillStyle = '#ffffff';
+  octx.font = 'bold 34px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+  octx.fillText(`${state.category || '现场'}量尺记录`, 32, 56);
+  const nowStr = new Date().toLocaleDateString('zh-CN');
+  octx.fillStyle = '#94a3b8';
+  octx.font = '24px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+  octx.textAlign = 'right';
+  octx.fillText(nowStr, targetW - 32, 54);
+  octx.textAlign = 'left';
+
+  let y = headerH;
+  blocks.forEach(({ p, h }, i) => {
+    octx.fillStyle = '#2563eb';
+    octx.fillRect(0, y, targetW, titleBarH);
+    octx.fillStyle = '#fff';
+    octx.font = 'bold 24px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    octx.fillText(`${i + 1}. ${p.room}（共 ${p.lines.length} 处尺寸）`, 24, y + 30);
+    y += titleBarH;
+
+    octx.drawImage(p.img, 0, y, targetW, h);
+    const ratio = targetW / p.width;
+    p.lines.forEach(line => {
+      const lx1 = line.x1 * ratio, ly1 = y + line.y1 * ratio;
+      const lx2 = line.x2 * ratio, ly2 = y + line.y2 * ratio;
+      octx.strokeStyle = '#22c55e';
+      octx.lineWidth = 4;
+      octx.beginPath();
+      octx.moveTo(lx1, ly1);
+      octx.lineTo(lx2, ly2);
+      octx.stroke();
+
+      [ [lx1, ly1], [lx2, ly2] ].forEach(([px, py]) => {
+        octx.beginPath();
+        octx.arc(px, py, 8, 0, Math.PI * 2);
+        octx.fillStyle = '#16a34a';
+        octx.fill();
+        octx.lineWidth = 3;
+        octx.strokeStyle = '#fff';
+        octx.stroke();
+      });
+
+      const mx = (lx1 + lx2) / 2, my = (ly1 + ly2) / 2;
+      const txt = line.value + (line.note ? ' ' + line.note : '');
+      octx.font = 'bold 26px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      const tw = octx.measureText(txt).width;
+      const bw = tw + 26, bh = 42;
+      octx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      octx.strokeStyle = '#22c55e';
+      octx.lineWidth = 3;
+      roundRect(octx, mx - bw / 2, my - bh / 2, bw, bh, 10);
+      octx.fill();
+      octx.stroke();
+      octx.fillStyle = '#fff';
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+      octx.fillText(txt, mx, my + 1);
+      octx.textAlign = 'left';
+      octx.textBaseline = 'alphabetic';
+    });
+
+    y += h + gapH;
+  });
+
+  octx.fillStyle = '#94a3b8';
+  octx.font = '22px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+  octx.textAlign = 'center';
+  octx.fillText('修改及建议请联系 13936667282（微信同号）｜hilohola30@gmail.com', targetW / 2, totalH - 22);
+
+  const fileName = `量尺_${state.category || '记录'}_${Date.now()}.png`;
+  try {
+    if (typeof out.toBlob === 'function') {
+      out.toBlob((blob) => {
+        if (!blob) {
+          const a = document.createElement('a');
+          a.download = fileName;
+          a.href = out.toDataURL('image/png');
+          a.click();
+          showToast('长图已生成并保存');
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.download = fileName;
+        a.href = url;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast('长图已生成并保存');
+      }, 'image/png');
+      return;
+    }
+  } catch (e) {}
+  const a = document.createElement('a');
+  a.download = fileName;
+  a.href = out.toDataURL('image/png');
+  a.click();
+  showToast('长图已生成并保存');
+}
+</script>
+<script>
+(function () {
+  if (window.__liangchiMemGuard) return;
+  window.__liangchiMemGuard = true;
+
+  const objectUrls = new Set();
+  const bitmaps = new Set();
+  const canvases = new Set();
+
+  const origCreateURL = URL.createObjectURL.bind(URL);
+  URL.createObjectURL = function (obj) {
+    const url = origCreateURL(obj);
+    objectUrls.add(url);
+    return url;
+  };
+
+  if (typeof window.createImageBitmap === "function") {
+    const origBitmap = window.createImageBitmap.bind(window);
+    window.createImageBitmap = async function (...args) {
+      const bm = await origBitmap(...args);
+      bitmaps.add(bm);
+      return bm;
+    };
+  }
+
+  const origCreateElement = document.createElement.bind(document);
+  document.createElement = function (tagName, ...rest) {
+    const el = origCreateElement(tagName, ...rest);
+    if (String(tagName).toLowerCase() === "canvas") canvases.add(el);
+    return el;
+  };
+
+  window.releaseLiangchiTempMemory = function (keepCanvas) {
+    objectUrls.forEach((u) => {
+      try { URL.revokeObjectURL(u); } catch (e) {}
+    });
+    objectUrls.clear();
+
+    bitmaps.forEach((bm) => {
+      try { if (bm && typeof bm.close === "function") bm.close(); } catch (e) {}
+    });
+    bitmaps.clear();
+
+    canvases.forEach((c) => {
+      if (!c || c === keepCanvas) return;
+      try {
+        c.width = 0;
+        c.height = 0;
+      } catch (e) {}
+    });
+  };
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target && e.target.closest("button,a");
+    if (!btn) return;
+    const txt = (btn.textContent || "").trim();
+    if (txt.includes("保存长图") || txt.includes("复位") || txt.includes("清空")) {
+      setTimeout(() => window.releaseLiangchiTempMemory(null), 1500);
+    }
+  }, true);
+
+  window.addEventListener("pagehide", () => window.releaseLiangchiTempMemory(null));
+})();
+</script>
+</body>
+</html>
